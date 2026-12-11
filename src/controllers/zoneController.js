@@ -34,7 +34,60 @@ const getZoneById = async (req, res) => {
   }
 };
 
+const createZone = async (req, res) => {
+  try {
+    const zone = await zoneService.createZone(req.body);
+
+    res.status(201).json({
+      success: true,
+      message: 'Zona berhasil ditambahkan',
+      data: zone
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+const updateZone = async (req, res) => {
+  try {
+    const zone = await zoneService.updateZone(req.params.id, req.body);
+
+    res.status(200).json({
+      success: true,
+      message: 'Zona berhasil diperbarui',
+      data: zone
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+const deleteZone = async (req, res) => {
+  try {
+    await zoneService.deleteZone(req.params.id);
+
+    res.status(200).json({
+      success: true,
+      message: 'Zona berhasil dihapus'
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
 module.exports = {
   getAllZones,
-  getZoneById
+  getZoneById,
+  createZone,
+  updateZone,
+  deleteZone
 };
