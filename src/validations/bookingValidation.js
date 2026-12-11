@@ -53,7 +53,20 @@ const validateCreateBooking = (req, res, next) => {
   next();
 };
 
+// Validasi tanggal baru untuk reschedule (REQ-BOOK-05)
+const validateReschedule = (req, res, next) => {
+  const { tanggal_kunjungan } = req.body || {};
+
+  const pesanTanggal = cekTanggalKunjungan(tanggal_kunjungan);
+  if (pesanTanggal) {
+    return res.status(400).json({ success: false, message: pesanTanggal });
+  }
+
+  next();
+};
+
 module.exports = {
   cekTanggalKunjungan,
-  validateCreateBooking
+  validateCreateBooking,
+  validateReschedule
 };

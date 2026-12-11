@@ -68,9 +68,45 @@ const getBookingDetail = async (req, res) => {
   }
 };
 
+const rescheduleBooking = async (req, res) => {
+  try {
+    const booking = await bookingService.rescheduleBooking(req.user.user_id, req.params.id, req.body);
+
+    res.status(200).json({
+      success: true,
+      message: 'Pesanan berhasil di-reschedule',
+      data: booking
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+const cancelBooking = async (req, res) => {
+  try {
+    const booking = await bookingService.cancelBooking(req.user.user_id, req.params.id);
+
+    res.status(200).json({
+      success: true,
+      message: 'Pesanan berhasil dibatalkan',
+      data: booking
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
 module.exports = {
   createBooking,
   payBooking,
   getMyBookings,
-  getBookingDetail
+  getBookingDetail,
+  rescheduleBooking,
+  cancelBooking
 };

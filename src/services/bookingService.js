@@ -177,11 +177,86 @@ const getBookingDetail = async (user, bookingId) => {
   return booking;
 };
 
+// Reschedule pesanan ke tanggal baru (REQ-BOOK-05)
+const rescheduleBooking = async (userId, bookingId, { tanggal_kunjungan }) => {
+  const booking = await cariPesananMilikUser(userId, bookingId);
+
+  if (booking.status_pesanan === 'Dibatalkan') {
+    const error = new Error('Pesanan sudah dibatalkan dan tidak dapat di-reschedule');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  if (booking.status_pembayaran !== 'Lunas') {
+    const error = new Error('Hanya pesanan yang sudah Lunas yang dapat di-reschedule');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  if (booking.tanggal_kunjungan < hariIni()) {
+    const error = new Error('Tanggal kunjungan sudah lewat sehingga pesanan tidak dapat di-reschedule');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  if (booking.tanggal_kunjungan === tanggal_kunjungan) {
+    const error = new Error('Tanggal baru sama dengan tanggal kunjungan saat ini');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Cek kuota di tanggal baru
+  const terpesan = await hitungTerpesan(tanggal_kunjungan);
+  const kuotaKurang = booking.detail.find((d) =>
+    d.jumlah_tiket > d.ticket.kuota_harian - (terpesan[d.ticket_id] || 0)
+  );
+
+  if (kuotaKurang) {
+    const error = new Error(
+      `Kuota tiket ${kuotaKurang.ticket.jenis_tiket} pada tanggal ${tanggal_kunjungan} tidak mencukupi`
+    );
+    error.statusCode = 409;
+    throw error;
+  }
+
+  // Kuota tanggal lama otomatis kembali, kuota tanggal baru otomatis terpakai
+  booking.tanggal_kunjungan = tanggal_kunjungan;
+  booking.status_pesanan = 'Reschedule';
+  await booking.save();
+
+  return getBookingLengkap(booking.booking_id);
+};
+
+// Membatalkan pesanan (REQ-BOOK-05)
+const cancelBooking = async (userId, bookingId) => {
+  const booking = await cariPesananMilikUser(userId, bookingId);
+
+  if (booking.status_pesanan === 'Dibatalkan') {
+    const error = new Error('Pesanan sudah dibatalkan sebelumnya');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  if (booking.tanggal_kunjungan < hariIni()) {
+    const error = new Error('Tanggal kunjungan sudah lewat sehingga pesanan tidak dapat dibatalkan');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  // Kuota otomatis dikembalikan karena pesanan Dibatalkan tidak lagi dihitung
+  booking.status_pesanan = 'Dibatalkan';
+  await booking.save();
+
+  return getBookingLengkap(booking.booking_id);
+};
+
 module.exports = {
   getBookingLengkap,
   cariPesananMilikUser,
   createBooking,
   payBooking,
   getMyBookings,
-  getBookingDetail
+  getBookingDetail,
+  rescheduleBooking,
+  cancelBooking
 };
