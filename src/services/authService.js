@@ -1,5 +1,24 @@
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const { User } = require('../models');
+
+// Membuat access token (masa berlaku pendek)
+const buatAccessToken = (user) => {
+  return jwt.sign(
+    { user_id: user.user_id, role: user.role },
+    process.env.JWT_ACCESS_SECRET,
+    { expiresIn: process.env.JWT_ACCESS_EXPIRES }
+  );
+};
+
+// Membuat refresh token (masa berlaku panjang)
+const buatRefreshToken = (user) => {
+  return jwt.sign(
+    { user_id: user.user_id },
+    process.env.JWT_REFRESH_SECRET,
+    { expiresIn: process.env.JWT_REFRESH_EXPIRES }
+  );
+};
 
 // Registrasi pengunjung baru
 const register = async ({ nama, email, no_telepon, password }) => {
@@ -31,6 +50,39 @@ const register = async ({ nama, email, no_telepon, password }) => {
   };
 };
 
+// Login pengunjung dan admin (REQ-AUTH-04, REQ-AUTH-05)
+const login = async ({ email, password }) => {
+  const user = await User.findOne({ where: { email } });
+
+  // Email tidak ditemukan atau password salah
+  const passwordCocok = user ? await bcrypt.compare(password, user.password) : false;
+  if (!passwordCocok) {
+    const error = new Error('Email atau password salah');
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const accessToken = buatAccessToken(user);
+  const refreshToken = buatRefreshToken(user);
+
+  // Simpan refresh token ke database
+  user.refresh_token = refreshToken;
+  await user.save();
+
+  return {
+    access_token: accessToken,
+    refresh_token: refreshToken,
+    user: {
+      user_id: user.user_id,
+      nama: user.nama,
+      email: user.email,
+      no_telepon: user.no_telepon,
+      role: user.role
+    }
+  };
+};
+
 module.exports = {
-  register
+  register,
+  login
 };

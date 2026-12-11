@@ -29,6 +29,21 @@ const validateRegister = (req, res, next) => {
   next();
 };
 
+// Validasi data login (REQ-AUTH-04)
+const validateLogin = (req, res, next) => {
+  const { email, password } = req.body || {};
+
+  if (!email || !password) {
+    return res.status(400).json({
+      success: false,
+      message: 'Email dan password wajib diisi'
+    });
+  }
+
+  next();
+};
+
 module.exports = {
-  validateRegister
+  validateRegister,
+  validateLogin
 };
