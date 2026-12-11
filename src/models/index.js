@@ -4,15 +4,29 @@ const User = require('./User');
 const Zone = require('./Zone');
 const Satwa = require('./Satwa');
 const Ticket = require('./Ticket');
+const Booking = require('./Booking');
+const BookingDetail = require('./BookingDetail');
 
 // Relasi "memiliki": satu Zona memiliki banyak Satwa (1:N)
 Zone.hasMany(Satwa, { foreignKey: 'zone_id', onDelete: 'CASCADE' });
 Satwa.belongsTo(Zone, { foreignKey: 'zone_id' });
+
+// Relasi "memesan": User memesan Ticket (M:N) lewat booking dan booking_detail
+User.hasMany(Booking, { foreignKey: 'user_id', onDelete: 'RESTRICT' });
+Booking.belongsTo(User, { foreignKey: 'user_id', onDelete: 'RESTRICT' });
+
+Booking.hasMany(BookingDetail, { foreignKey: 'booking_id', onDelete: 'CASCADE' });
+BookingDetail.belongsTo(Booking, { foreignKey: 'booking_id', onDelete: 'CASCADE' });
+
+Ticket.hasMany(BookingDetail, { foreignKey: 'ticket_id', onDelete: 'RESTRICT' });
+BookingDetail.belongsTo(Ticket, { foreignKey: 'ticket_id', onDelete: 'RESTRICT' });
 
 module.exports = {
   sequelize,
   User,
   Zone,
   Satwa,
-  Ticket
+  Ticket,
+  Booking,
+  BookingDetail
 };
