@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 
 const { sequelize } = require('./models');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -17,6 +18,9 @@ app.get('/', (req, res) => {
     message: 'API TixZoo berjalan'
   });
 });
+
+// Daftar route API
+app.use('/api/auth', authRoutes);
 
 // Cek koneksi database, buat tabel, lalu jalankan server
 const startServer = async () => {
