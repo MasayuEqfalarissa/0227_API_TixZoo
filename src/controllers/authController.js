@@ -51,9 +51,25 @@ const refreshToken = async (req, res) => {
   }
 };
 
+const logout = async (req, res) => {
+  try {
+    await authService.logout(req.body);
+
+    res.status(200).json({
+      success: true,
+      message: 'Logout berhasil'
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
 
 module.exports = {
   register,
   login,
-  refreshToken
+  refreshToken,
+  logout
 };

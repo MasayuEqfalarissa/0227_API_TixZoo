@@ -107,9 +107,24 @@ const refreshToken = async ({ refresh_token }) => {
   };
 };
 
+// Logout: menonaktifkan refresh token di server (REQ-AUTH-09)
+const logout = async ({ refresh_token }) => {
+  const user = await User.findOne({ where: { refresh_token } });
+  if (!user) {
+    const error = new Error('Refresh token tidak valid atau sudah tidak aktif');
+    error.statusCode = 401;
+    throw error;
+  }
+
+  // Kosongkan refresh token agar tidak bisa dipakai lagi
+  user.refresh_token = null;
+  await user.save();
+};
+
 
 module.exports = {
   register,
   login,
-  refreshToken
+  refreshToken,
+  logout
 };
