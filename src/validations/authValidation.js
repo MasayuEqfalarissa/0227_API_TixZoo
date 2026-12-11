@@ -43,7 +43,22 @@ const validateLogin = (req, res, next) => {
   next();
 };
 
+// Validasi data refresh token (REQ-AUTH-05)
+const validateRefreshToken = (req, res, next) => {
+  const { refresh_token } = req.body || {};
+
+  if (!refresh_token) {
+    return res.status(400).json({
+      success: false,
+      message: 'Refresh token wajib diisi'
+    });
+  }
+
+  next();
+};
+
 module.exports = {
   validateRegister,
-  validateLogin
+  validateLogin,
+  validateRefreshToken
 };

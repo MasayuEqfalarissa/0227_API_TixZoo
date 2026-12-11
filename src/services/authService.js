@@ -82,7 +82,34 @@ const login = async ({ email, password }) => {
   };
 };
 
+// Membuat access token baru dari refresh token (REQ-AUTH-05)
+const refreshToken = async ({ refresh_token }) => {
+  // Cek apakah refresh token asli dan belum kedaluwarsa
+  let payload;
+  try {
+    payload = jwt.verify(refresh_token, process.env.JWT_REFRESH_SECRET);
+  } catch (err) {
+    const error = new Error('Refresh token tidak valid atau sudah kedaluwarsa');
+    error.statusCode = 401;
+    throw error;
+  }
+
+  // Cek apakah refresh token masih aktif di database (belum logout)
+  const user = await User.findByPk(payload.user_id);
+  if (!user || user.refresh_token !== refresh_token) {
+    const error = new Error('Refresh token tidak valid atau sudah kedaluwarsa');
+    error.statusCode = 401;
+    throw error;
+  }
+
+  return {
+    access_token: buatAccessToken(user)
+  };
+};
+
+
 module.exports = {
   register,
-  login
+  login,
+  refreshToken
 };

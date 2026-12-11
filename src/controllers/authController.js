@@ -34,7 +34,26 @@ const login = async (req, res) => {
   }
 };
 
+const refreshToken = async (req, res) => {
+  try {
+    const hasil = await authService.refreshToken(req.body);
+
+    res.status(200).json({
+      success: true,
+      message: 'Access token berhasil diperbarui',
+      data: hasil
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+
 module.exports = {
   register,
-  login
+  login,
+  refreshToken
 };
