@@ -6,6 +6,7 @@ const authRoutes = require('./routes/authRoutes');
 const zoneRoutes = require('./routes/zoneRoutes');
 const ticketRoutes = require('./routes/ticketRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
+const feedbackRoutes = require('./routes/feedbackRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -28,6 +29,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/zones', zoneRoutes);
 app.use('/api/tickets', ticketRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/feedbacks', feedbackRoutes);
 
 // Cek koneksi database, buat tabel, lalu jalankan server
 const startServer = async () => {

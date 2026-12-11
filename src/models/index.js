@@ -24,7 +24,11 @@ BookingDetail.belongsTo(Ticket, { foreignKey: 'ticket_id', onDelete: 'RESTRICT',
 
 // Relasi "memberi ulasan": User memberi ulasan Zone (M:N) lewat feedback
 User.hasMany(Feedback, { foreignKey: 'user_id', onDelete: 'RESTRICT' });
-Feedback.belongsTo(User, { foreignKey: 'user_id', onDelete: 'RESTRICT' });
+Feedback.belongsTo(User, { foreignKey: 'user_id', onDelete: 'RESTRICT', as: 'user' });
+
+Zone.hasMany(Feedback, { foreignKey: 'zone_id', onDelete: 'CASCADE' });
+Feedback.belongsTo(Zone, { foreignKey: 'zone_id', onDelete: 'CASCADE', as: 'zone' });
+
 
 Zone.hasMany(Feedback, { foreignKey: 'zone_id', onDelete: 'CASCADE' });
 Feedback.belongsTo(Zone, { foreignKey: 'zone_id', onDelete: 'CASCADE' });
