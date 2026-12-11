@@ -3,6 +3,7 @@ const cors = require('cors');
 
 const { sequelize } = require('./models');
 const authRoutes = require('./routes/authRoutes');
+const zoneRoutes = require('./routes/zoneRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -10,6 +11,7 @@ const PORT = process.env.PORT || 3000;
 // Middleware bawaan
 app.use(cors());
 app.use(express.json());
+app.use('/api/zones', zoneRoutes);
 
 // Route percobaan untuk mengecek server berjalan
 app.get('/', (req, res) => {
@@ -21,6 +23,7 @@ app.get('/', (req, res) => {
 
 // Daftar route API
 app.use('/api/auth', authRoutes);
+app.use('/api/zones', zoneRoutes);
 
 // Cek koneksi database, buat tabel, lalu jalankan server
 const startServer = async () => {

@@ -9,8 +9,8 @@ const BookingDetail = require('./BookingDetail');
 const Feedback = require('./Feedback');
 
 // Relasi "memiliki": satu Zona memiliki banyak Satwa (1:N)
-Zone.hasMany(Satwa, { foreignKey: 'zone_id', onDelete: 'CASCADE' });
-Satwa.belongsTo(Zone, { foreignKey: 'zone_id' });
+Zone.hasMany(Satwa, { foreignKey: 'zone_id', onDelete: 'CASCADE', as: 'satwa' });
+Satwa.belongsTo(Zone, { foreignKey: 'zone_id', as: 'zone' });
 
 // Relasi "memesan": User memesan Ticket (M:N) lewat booking dan booking_detail
 User.hasMany(Booking, { foreignKey: 'user_id', onDelete: 'RESTRICT' });
