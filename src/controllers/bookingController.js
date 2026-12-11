@@ -34,7 +34,43 @@ const payBooking = async (req, res) => {
   }
 };
 
+const getMyBookings = async (req, res) => {
+  try {
+    const bookings = await bookingService.getMyBookings(req.user.user_id);
+
+    res.status(200).json({
+      success: true,
+      message: 'Riwayat pesanan berhasil diambil',
+      data: bookings
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+const getBookingDetail = async (req, res) => {
+  try {
+    const booking = await bookingService.getBookingDetail(req.user, req.params.id);
+
+    res.status(200).json({
+      success: true,
+      message: 'Detail pesanan berhasil diambil',
+      data: booking
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
 module.exports = {
   createBooking,
-  payBooking
+  payBooking,
+  getMyBookings,
+  getBookingDetail
 };

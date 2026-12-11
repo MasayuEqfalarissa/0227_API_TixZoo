@@ -1,16 +1,19 @@
 const crypto = require('crypto');
-const { sequelize, Booking, BookingDetail, Ticket } = require('../models');
+const { sequelize, Booking, BookingDetail, Ticket, User } = require('../models');
 const { hitungTerpesan } = require('./ticketService');
 const { hariIni } = require('../utils/tanggal');
 
 // Mengambil satu pesanan lengkap dengan rincian tiketnya
 const getBookingLengkap = async (bookingId) => {
   return Booking.findByPk(bookingId, {
-    include: [{
-      model: BookingDetail,
-      as: 'detail',
-      include: [{ model: Ticket, as: 'ticket', attributes: ['jenis_tiket', 'harga'] }]
-    }],
+    include: [
+      { model: User, as: 'user', attributes: ['nama', 'email', 'no_telepon'] },
+      {
+        model: BookingDetail,
+        as: 'detail',
+        include: [{ model: Ticket, as: 'ticket', attributes: ['jenis_tiket', 'harga'] }]
+      }
+    ],
     order: [[{ model: BookingDetail, as: 'detail' }, 'detail_id', 'ASC']]
   });
 };
@@ -147,9 +150,38 @@ const payBooking = async (userId, bookingId) => {
   return getBookingLengkap(booking.booking_id);
 };
 
+// Pengunjung melihat daftar riwayat pesanannya sendiri (REQ-BOOK-04)
+const getMyBookings = async (userId) => {
+  return Booking.findAll({
+    where: { user_id: userId },
+    order: [['booking_id', 'DESC']]
+  });
+};
+
+// Melihat detail pesanan + e-ticket (Pengunjung: hanya miliknya, Admin: semua)
+const getBookingDetail = async (user, bookingId) => {
+  const booking = await getBookingLengkap(bookingId);
+
+  if (!booking) {
+    const error = new Error('Pesanan tidak ditemukan');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (user.role === 'Pengunjung' && booking.user_id !== user.user_id) {
+    const error = new Error('Anda tidak memiliki akses ke pesanan ini');
+    error.statusCode = 403;
+    throw error;
+  }
+
+  return booking;
+};
+
 module.exports = {
   getBookingLengkap,
   cariPesananMilikUser,
   createBooking,
-  payBooking
+  payBooking,
+  getMyBookings,
+  getBookingDetail
 };
