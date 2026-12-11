@@ -67,9 +67,27 @@ const logout = async (req, res) => {
   }
 };
 
+const updateProfile = async (req, res) => {
+  try {
+    const user = await authService.updateProfile(req.user.user_id, req.body);
+
+    res.status(200).json({
+      success: true,
+      message: 'Profil berhasil diperbarui',
+      data: user
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
   refreshToken,
-  logout
+  logout,
+  updateProfile
 };

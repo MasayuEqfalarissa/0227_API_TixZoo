@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { Op } = require('sequelize');
 const { User } = require('../models');
 
 // Membuat access token (masa berlaku pendek)
@@ -121,10 +122,52 @@ const logout = async ({ refresh_token }) => {
   await user.save();
 };
 
+// Ubah profil sesuai role (REQ-AUTH-08)
+const updateProfile = async (userId, { nama, email, no_telepon, password }) => {
+  const user = await User.findByPk(userId);
+  if (!user) {
+    const error = new Error('User tidak ditemukan');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (user.role === 'Pengunjung') {
+    if (nama) user.nama = nama;
+    if (no_telepon) user.no_telepon = no_telepon;
+  }
+
+  if (user.role === 'Admin' && email) {
+    // Email baru harus tetap unik (tidak dipakai akun lain)
+    const emailDipakai = await User.findOne({
+      where: { email, user_id: { [Op.ne]: userId } }
+    });
+    if (emailDipakai) {
+      const error = new Error('Email sudah digunakan akun lain');
+      error.statusCode = 409;
+      throw error;
+    }
+    user.email = email;
+  }
+
+  if (password) {
+    user.password = await bcrypt.hash(password, 10);
+  }
+
+  await user.save();
+
+  return {
+    user_id: user.user_id,
+    nama: user.nama,
+    email: user.email,
+    no_telepon: user.no_telepon,
+    role: user.role
+  };
+};
 
 module.exports = {
   register,
   login,
   refreshToken,
-  logout
+  logout,
+  updateProfile
 };

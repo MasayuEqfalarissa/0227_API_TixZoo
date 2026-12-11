@@ -57,8 +57,67 @@ const validateRefreshToken = (req, res, next) => {
   next();
 };
 
+
+// Validasi ubah profil sesuai role (REQ-AUTH-08)
+const validateUpdateProfile = (req, res, next) => {
+  const { nama, email, no_telepon, password } = req.body || {};
+  const { role } = req.user;
+
+  if (role === 'Pengunjung') {
+    // Pengunjung hanya boleh mengubah nama, nomor telepon, dan password
+    if (email !== undefined) {
+      return res.status(403).json({
+        success: false,
+        message: 'Pengunjung hanya dapat mengubah nama, nomor telepon, dan password'
+      });
+    }
+
+    if (!nama && !no_telepon && !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Isi minimal satu data: nama, nomor telepon, atau password'
+      });
+    }
+
+    if (no_telepon && !formatTelepon.test(no_telepon)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Nomor telepon hanya boleh berisi angka (maksimal 15 digit)'
+      });
+    }
+  }
+
+  if (role === 'Admin') {
+    // Admin hanya boleh mengubah email dan password
+    if (nama !== undefined || no_telepon !== undefined) {
+      return res.status(403).json({
+        success: false,
+        message: 'Admin hanya dapat mengubah email dan password'
+      });
+    }
+
+    if (!email && !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Isi minimal satu data: email atau password'
+      });
+    }
+
+    if (email && !formatEmail.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Format email tidak valid'
+      });
+    }
+  }
+
+  next();
+};
+
+
 module.exports = {
   validateRegister,
   validateLogin,
-  validateRefreshToken
+  validateRefreshToken,
+  validateUpdateProfile
 };
