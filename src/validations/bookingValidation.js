@@ -65,8 +65,30 @@ const validateReschedule = (req, res, next) => {
   next();
 };
 
+// Validasi filter pantau transaksi Admin (REQ-BOOK-07)
+const validateFilterTransaksi = (req, res, next) => {
+  const { tanggal, status } = req.query;
+
+  if (tanggal && !formatTanggalValid(tanggal)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Format tanggal harus YYYY-MM-DD'
+    });
+  }
+
+  if (status && !['Aktif', 'Reschedule', 'Dibatalkan'].includes(status)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Status pesanan hanya boleh Aktif, Reschedule, atau Dibatalkan'
+    });
+  }
+
+  next();
+};
+
 module.exports = {
   cekTanggalKunjungan,
   validateCreateBooking,
-  validateReschedule
+  validateReschedule,
+  validateFilterTransaksi
 };

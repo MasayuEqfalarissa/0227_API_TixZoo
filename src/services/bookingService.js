@@ -250,6 +250,19 @@ const cancelBooking = async (userId, bookingId) => {
   return getBookingLengkap(booking.booking_id);
 };
 
+// Admin memantau seluruh transaksi + filter tanggal dan/atau status (REQ-BOOK-07)
+const getAllBookings = async ({ tanggal, status }) => {
+  const where = {};
+  if (tanggal) where.tanggal_kunjungan = tanggal;
+  if (status) where.status_pesanan = status;
+
+  return Booking.findAll({
+    where,
+    include: [{ model: User, as: 'user', attributes: ['nama', 'email'] }],
+    order: [['booking_id', 'DESC']]
+  });
+};
+
 module.exports = {
   getBookingLengkap,
   cariPesananMilikUser,
@@ -258,5 +271,6 @@ module.exports = {
   getMyBookings,
   getBookingDetail,
   rescheduleBooking,
-  cancelBooking
+  cancelBooking,
+  getAllBookings
 };
