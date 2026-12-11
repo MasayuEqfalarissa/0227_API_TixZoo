@@ -11,6 +11,9 @@ const sequelize = new Sequelize(
     dialect: 'mysql',
     logging: false,
     timezone: '+07:00',
+    dialectOptions: {
+      decimalNumbers: true
+    },
     pool: {
       max: 5,
       min: 0,
