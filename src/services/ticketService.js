@@ -11,8 +11,8 @@ const hitungTerpesan = async (tanggal) => {
       attributes: [],
       where: {
         tanggal_kunjungan: tanggal,
-        status_pesanan: { [Op.ne]: 'Dibatalkan' },
-        status_pembayaran: { [Op.ne]: 'Gagal' }
+        status_pembayaran: 'Lunas',
+        status_pesanan: { [Op.ne]: 'Dibatalkan' }
       }
     }],
     attributes: ['ticket_id', 'jumlah_tiket']

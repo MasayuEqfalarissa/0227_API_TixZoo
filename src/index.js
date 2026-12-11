@@ -5,6 +5,7 @@ const { sequelize } = require('./models');
 const authRoutes = require('./routes/authRoutes');
 const zoneRoutes = require('./routes/zoneRoutes');
 const ticketRoutes = require('./routes/ticketRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -26,6 +27,7 @@ app.get('/', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/zones', zoneRoutes);
 app.use('/api/tickets', ticketRoutes);
+app.use('/api/bookings', bookingRoutes);
 
 // Cek koneksi database, buat tabel, lalu jalankan server
 const startServer = async () => {
