@@ -1,4 +1,6 @@
-// Validasi data tambah/ubah zona (Skenario Admin Menambah & Mengubah Zona)
+const formatNama = /^[A-Za-z ]+$/;
+const formatJam = /^[0-9]{2}\.[0-9]{2} - [0-9]{2}\.[0-9]{2}$/;
+
 const validateZone = (req, res, next) => {
   const { nama_zona, deskripsi, jam_operasional, satwa } = req.body || {};
 
@@ -6,6 +8,20 @@ const validateZone = (req, res, next) => {
     return res.status(400).json({
       success: false,
       message: 'Nama zona, deskripsi, dan jam operasional wajib diisi'
+    });
+  }
+
+  if (!formatNama.test(nama_zona)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Nama zona, nama satwa, dan jenis satwa hanya boleh berisi huruf dan spasi'
+    });
+  }
+
+  if (!formatJam.test(jam_operasional)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Format jam operasional harus seperti 08.00 - 16.00'
     });
   }
 
@@ -23,6 +39,16 @@ const validateZone = (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: 'Setiap satwa wajib memiliki nama satwa dan jenis satwa'
+      });
+    }
+
+    const satwaTidakValid = satwa.some((s) =>
+      !formatNama.test(s.nama_satwa) || !formatNama.test(s.jenis_satwa)
+    );
+    if (satwaTidakValid) {
+      return res.status(400).json({
+        success: false,
+        message: 'Nama zona, nama satwa, dan jenis satwa hanya boleh berisi huruf dan spasi'
       });
     }
   }

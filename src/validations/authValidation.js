@@ -1,7 +1,9 @@
 const formatEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const formatTelepon = /^[0-9]{1,15}$/;
+const formatNama = /^[A-Za-z ]+$/;
+const MIN_PASSWORD = 3;
 
-// Validasi data registrasi pengunjung (REQ-AUTH-01)
+// Validasi data registrasi pengunjung 
 const validateRegister = (req, res, next) => {
   const { nama, email, no_telepon, password } = req.body || {};
 
@@ -9,6 +11,13 @@ const validateRegister = (req, res, next) => {
     return res.status(400).json({
       success: false,
       message: 'Nama, email, nomor telepon, dan password wajib diisi'
+    });
+  }
+
+  if (!formatNama.test(nama)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Nama hanya boleh berisi huruf dan spasi'
     });
   }
 
@@ -26,10 +35,17 @@ const validateRegister = (req, res, next) => {
     });
   }
 
+  if (password.length < MIN_PASSWORD) {
+    return res.status(400).json({
+      success: false,
+      message: 'Password minimal 3 karakter'
+    });
+  }
+
   next();
 };
 
-// Validasi data login (REQ-AUTH-04)
+// Validasi data login 
 const validateLogin = (req, res, next) => {
   const { email, password } = req.body || {};
 
@@ -43,7 +59,7 @@ const validateLogin = (req, res, next) => {
   next();
 };
 
-// Validasi data refresh token (REQ-AUTH-05)
+// Validasi data refresh token 
 const validateRefreshToken = (req, res, next) => {
   const { refresh_token } = req.body || {};
 
@@ -58,7 +74,6 @@ const validateRefreshToken = (req, res, next) => {
 };
 
 
-// Validasi ubah profil sesuai role (REQ-AUTH-08)
 const validateUpdateProfile = (req, res, next) => {
   const { nama, email, no_telepon, password } = req.body || {};
   const { role } = req.user;
@@ -76,6 +91,13 @@ const validateUpdateProfile = (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: 'Isi minimal satu data: nama, nomor telepon, atau password'
+      });
+    }
+
+    if (nama && !formatNama.test(nama)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Nama hanya boleh berisi huruf dan spasi'
       });
     }
 
@@ -111,9 +133,16 @@ const validateUpdateProfile = (req, res, next) => {
     }
   }
 
+  // Password baru (kedua role) minimal 3 karakter
+  if (password && password.length < MIN_PASSWORD) {
+    return res.status(400).json({
+      success: false,
+      message: 'Password minimal 3 karakter'
+    });
+  }
+
   next();
 };
-
 
 module.exports = {
   validateRegister,
